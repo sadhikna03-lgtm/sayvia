@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F4AA6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Mr.Speechie</title>
 <style>
 :root{--bg:#fff;--soft:#FFF9D6;--ink:#17233B;--mut:#4B5873;--card:#fff;--line:#CBD5E8;--blue:#0F4AA6;--red:#E60000;--yel:#FFE83A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -168,6 +169,24 @@ main#view{scrollbar-gutter:stable}
 .pgrid .tile.fld .em{font-size:clamp(1.4rem,min(54cqw,50cqh),6.5rem)}
 button,select,input,.tile{touch-action:manipulation}
 .tile:active{transform:scale(.96);transition:none}
+#rot{display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;background:#0F4AA6;color:#fff;text-align:center;padding:24px}
+.rotc{max-width:340px}.rotc h2{margin:.4em 0}.rotc .gbtn{background:#FFE83A;border-color:#FFE83A;color:#17233B;margin-top:14px}.rotc .glnk{color:#fff}
+.rotic{font-size:4.5rem;line-height:1;animation:rt 2.4s ease-in-out infinite}@keyframes rt{0%,30%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
+@media(prefers-reduced-motion:reduce){.rotic{animation:none}}
+@media(orientation:portrait) and (max-width:820px){#rot{display:flex}}
+html.rotok #rot{display:none!important}
+@media(orientation:landscape) and (max-height:520px){
+ #top1{padding:4px 6px 3px calc(6px + env(safe-area-inset-left,0px));gap:4px}
+ #strip{height:46px;min-height:46px;max-height:46px;padding:3px 6px}
+ .sc{min-width:48px;padding:1px 4px;font-size:.7rem}.sc img{width:26px;height:26px}.sc .em{font-size:1.25rem}
+ #opts button,#acts #spk{min-height:36px}#opts #mode{min-height:40px}
+ #side{gap:2px;padding-top:3px;padding-bottom:3px}#side button{min-height:32px;padding:1px 2px;flex:none}#side button i{font-size:1rem}#side button span{line-height:1}
+ #sug{padding:3px 6px;gap:5px}.sg{width:54px;height:50px;padding:2px}.sg img{width:28px;height:28px}.sg .em{font-size:1.3rem}.sg b{font-size:.62rem}#sug .lbl{display:none}
+ .crumb{margin-bottom:0}.crumb button{padding:1px 8px;font-size:.8rem}
+ main#view{position:relative;padding:4px 8px}
+ #pdots{position:absolute;top:4px;right:8px;min-height:0;gap:6px}.pa{width:34px;height:26px;font-size:1.1rem}
+ #status{display:none}
+}
 </style></head><body>
 <div id="gate">
 <section id="scrLogin" class="gs" hidden><div class="gcard">
@@ -215,6 +234,7 @@ button,select,input,.tile{touch-action:manipulation}
 <main id="view"></main>
 <div id="status"><span id="badge"></span><span id="trial"></span></div>
 </div></div></div>
+<div id="rot"><div class="rotc"><div class="rotic">📱</div><h2>Please turn your device sideways</h2><p>Mr.Speechie works best in landscape.</p><button id="rotFull" class="gbtn">Full screen (landscape)</button><button id="rotGo" class="glnk">Continue anyway</button></div></div>
 <dialog id="dlg"></dialog><div id="toast" role="status"></div><div id="alarm"></div><div id="print"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -390,17 +410,17 @@ function kb(){const p=pred(),ph=phr(),fm=formsList(),chip=(w,a)=>`<button class=
 // ---- render ----
 const PICSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9.5" height="9.5" rx="2.6" fill="#E60000"/><rect x="12.5" y="2" width="9.5" height="9.5" rx="2.6" fill="#FFE83A"/><rect x="2" y="12.5" width="9.5" height="9.5" rx="2.6" fill="#fff"/><rect x="12.5" y="12.5" width="9.5" height="9.5" rx="2.6" fill="#34A853"/></svg>';
 function setModeBtn(){const k=mode==='kb';$('modeIco').innerHTML=k?PICSVG:'⌨';$('modeLbl').textContent=k?'Picture':'Keyboard';$('mode').title=k?'Switch to Picture mode':'Switch to Keyboard mode'}
-const PG={};
+const PG={},LS=matchMedia('(orientation:landscape) and (max-height:520px)');
 function fitLabels(){const bs=[...document.querySelectorAll('#pages .tile b')];bs.forEach(b=>{b.style.fontSize=''});let todo=bs;
  for(let k=0;k<6&&todo.length;k++){const bad=todo.filter(b=>b.getClientRects().length&&(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1));bad.forEach(b=>{const f=parseFloat(getComputedStyle(b).fontSize);if(f>7)b.style.fontSize=(f*.88)+'px'});todo=bad}}
 function fitGrid(){const pg=$('pages');if(!pg)return;const pager=$('pager'),v=$('view'),tiles=[...pg.querySelectorAll('.tile')];if(!tiles.length)return;
  const GAP=10,W=pager.clientWidth;if(W<50)return;const crumb=v.querySelector('.crumb'),cs=getComputedStyle(v),
-  availH=v.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(crumb?crumb.offsetHeight+10:0),
+  availH=v.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(crumb?crumb.offsetHeight+(LS.matches?4:10):0),
   n=tiles.length,fixed=Math.min(S.cols[cur]||0,6),px={s:78,m:100,l:135,xl:180}[S.set.size]||100,
   cols=fixed||Math.max(2,Math.min(8,Math.floor((W+GAP)/(px+GAP)))),cw=(W-(cols-1)*GAP)/cols,
   calc=h=>{const th=Math.max(60,Math.min(cw*.66,180)),rows=Math.max(1,Math.min(Math.floor((h+GAP)/(th+GAP)),Math.ceil(n/cols)));return{rows,ch:Math.max(48,Math.min((h-(rows-1)*GAP)/rows,cw*.72))}};
  let{rows,ch}=calc(availH),per=cols*rows,pages=Math.ceil(n/per);
- if(pages>1){({rows,ch}=calc(availH-40));per=cols*rows;pages=Math.ceil(n/per)}
+ if(pages>1){({rows,ch}=calc(availH-(LS.matches?0:40)));per=cols*rows;pages=Math.ceil(n/per)}
  const key=cur+'|'+($('q').value?'s':''),idx=Math.min(PG[key]||0,pages-1);
  pg.innerHTML='';for(let i=0;i<pages;i++){const d=document.createElement('div');d.className='pgrid grid'+(edit?' editing':'');d.style.cssText=`grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},${ch}px)`;d.dataset.t=cw<56?'xs':cw<72?'s':'';tiles.slice(i*per,(i+1)*per).forEach(t=>d.appendChild(t));pg.appendChild(d)}
  pg.style.height=(rows*ch+(rows-1)*GAP)+'px';pg.scrollLeft=idx*W;
@@ -450,7 +470,7 @@ async function settings(){const lg=S.set.lang,vs=(()=>{try{return speechSynthesi
  Object.assign(S.set,{theme:v.theme,size:v.size,alpha:v.alpha==1,pics:v.pics==1,sub:v.sub==1,tapspeak:v.tapspeak==1,rate:+v.rate,pitch:+v.pitch,bk:+v.bk,pw:v.pw});
  S.set.voice[lg]=v.voice;S.cols[cur]=+v.cols;save();applySet();render();toast('Settings saved');if(x.i===1)say(byId('w_i')?lab(byId('w_i')):'Hello')}
 async function bookTherapy(){const x=await modal('Book a Teletherapy session',[{k:'n',l:'Name',v:''},{k:'c',l:'Phone or email',v:''},{k:'d',l:'Preferred date and time',t:'datetime-local',v:''},{k:'m',l:'What would you like help with?',t:'area',v:''}],['Request session']);if(x&&x.v.n)send('teletherapy',x.v)}
-async function menu(){const M=['Settings','Back up now','Restore backup','Export file','Import file','Share folder','Print book','Help and support','Teletherapy','Plans','Home page','Log out'];
+async function menu(){const M=['Settings','Back up now','Restore backup','Export file','Import file','Share folder','Print book','Help and support','Teletherapy','Plans','Full screen','Home page','Log out'];
  const r=await modal('Menu',[],M);if(!r||r.i<0)return;const m=M[r.i];
  if(m==='Settings'){if(!await gate())return;await settings()}
  else if(m==='Back up now')backup();else if(m==='Restore backup')restore();else if(m==='Export file')exportFile();
@@ -458,7 +478,7 @@ async function menu(){const M=['Settings','Back up now','Restore backup','Export
  else if(m==='Share folder')shareFolder();else if(m==='Print book')printBook();
  else if(m==='Help and support'){const x=await modal('Help and support',[{t:'html',v:FAQ},{k:'n',l:'Your name',v:''},{k:'m',l:'Message to the support desk',t:'area',v:''}],['Send message']);if(x&&x.v.m)send('support',x.v)}
  else if(m==='Teletherapy')bookTherapy()
- else if(m==='Plans')plans(false);else if(m==='Home page')showHub();else if(m==='Log out')logout()}
+ else if(m==='Plans')plans(false);else if(m==='Full screen'){if(document.fullscreenElement)document.exitFullscreen();else goLandscape()}else if(m==='Home page')showHub();else if(m==='Log out')logout()}
 async function send(route,data){try{await api(route,{method:'POST',body:JSON.stringify(data)});toast('Sent. We will get back to you.')}catch(e){toast('Server offline. Please try again later.')}}
 async function plans(lock){const d=daysLeft(),r=await modal(S.plan?'Your plan: '+S.plan:(d>0?`Free trial: ${d} days left`:'Your free trial has ended'),[{t:'html',v:'<p>Choose a plan to keep every feature. No card is needed during the trial.</p><p><small>Payment gateway is not connected in this build, so choosing a plan only records your choice.</small></p>'}],['Monthly','Yearly','Lifetime'],lock);
  if(r&&r.i>=0){S.plan=['Monthly','Yearly','Lifetime'][r.i];save();send('subscribe',{plan:S.plan});render()}else if(lock)plans(true)}
@@ -528,6 +548,9 @@ $('lgVerify').onclick=async()=>{const c=$('lgOtp').value.trim();if(!/^\d{6}$/.te
  if(DEMO){if(c!==demoOtp)return lerr('That code is not right.');AUTH={email:pendEmail,role:pendEmail===ADMIN_EMAIL?'admin':'user',uid:'demo',demo:1};try{localStorage.setItem('ms_demo',JSON.stringify(AUTH))}catch(e){}return showHub()}
  try{const r=await api('auth/verify',{method:'POST',body:JSON.stringify({email:pendEmail,code:c})});TOKEN=r.token;try{localStorage.setItem('ms_token',TOKEN)}catch(e){}AUTH={email:r.email,role:r.role,uid:r.uid};showHub()}
  catch(e){lerr((e&&e.msg)||'Could not verify the code.')}};
-$('hubOut').onclick=logout;$('goAAC').onclick=enterApp;$('goSV').onclick=showSV;$('svBack').onclick=showHub;$('svBook').onclick=bookTherapy;
+$('hubOut').onclick=logout;$('goAAC').onclick=()=>{if(matchMedia('(pointer:coarse)').matches)goLandscape();enterApp()};$('goSV').onclick=showSV;$('svBack').onclick=showHub;$('svBook').onclick=bookTherapy;
+async function goLandscape(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
+$('rotFull').onclick=goLandscape;$('rotGo').onclick=()=>{document.documentElement.classList.add('rotok');try{sessionStorage.setItem('rotok','1')}catch(e){}};
+try{if(sessionStorage.getItem('rotok')==='1')document.documentElement.classList.add('rotok')}catch(e){}
 (async function boot(){try{AUTH=await api('auth/me')}catch(e){if(noServer(e)){const d=local('ms_demo');if(d&&d.demo){AUTH=d;DEMO=true}}}AUTH?showHub():showLogin()})();
 </script></body></html>
