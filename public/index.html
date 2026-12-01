@@ -187,6 +187,62 @@ html.rotok #rot{display:none!important}
  #pdots{position:absolute;top:4px;right:8px;min-height:0;gap:6px}.pa{width:34px;height:26px;font-size:1.1rem}
  #status{display:none}
 }
+/* ===== cute landscape layout: one tall tool column on the left, message box with small icons on top ===== */
+#app{flex-direction:row}
+#side{width:78px;gap:7px;padding:8px 8px 8px calc(8px + env(safe-area-inset-left,0px));background:var(--soft);border-right:2px solid var(--line)}
+#side button{flex:1 1 0;min-height:50px;max-height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;padding:4px 2px;border-radius:16px;background:var(--card);border:2px solid var(--line);box-shadow:0 2px 0 rgba(0,0,0,.07);font-size:.66rem;font-weight:700;line-height:1;color:var(--ink)}
+#side button i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.05rem;line-height:1;background:color-mix(in srgb,var(--ac,#0F4AA6) 16%,transparent)}
+#side button:active{transform:translateY(2px);box-shadow:none}
+#side #alert{margin-top:0}
+#menu{--ac:#0F4AA6}#ed{--ac:#F28C28}#back{--ac:#64748B}#fav{--ac:#E0A100}#srch{--ac:#2E9E5B}#lg{--ac:#0E8FA6}#alert{--ac:#E60000}#mist{--ac:#D99A00}
+#side .al{border-color:#E60000;color:#E60000}#side .ms{border-color:#C9A800}
+#side #mode{background:var(--blue);border-color:var(--blue);color:#fff;min-height:50px;width:100%}
+#side #mode i{background:rgba(255,255,255,.22)}#side #mode svg{width:20px;height:20px}
+#top1{padding:8px;border-bottom:2px solid var(--line)}
+#msgbar{display:flex;align-items:center;gap:6px;height:84px;padding:4px 6px 4px 10px;background:var(--card);border:2px solid var(--line);border-radius:18px}
+#msgbar #strip{flex:1 1 0;min-width:0;height:100%;min-height:0;max-height:none;border:0;background:none;padding:0;border-radius:0;overflow-y:auto}
+#acts{display:flex;gap:2px;flex:none;align-items:center;margin-left:auto;padding-left:6px;border-left:2px dotted var(--line)}
+#acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:46px;min-height:0;height:auto;padding:4px;background:none!important;border:0!important;box-shadow:none;color:var(--ink);font-size:1.3rem;line-height:1;border-radius:12px;font-weight:400}
+#acts .tx{display:block;font-size:.58rem;font-weight:700;color:var(--mut);letter-spacing:.02em}
+#acts button:active{background:rgba(15,74,166,.1)!important}
+#acts #spk{color:var(--blue);font-size:1.6rem}#acts #spk .tx{color:var(--blue)}#acts #bk{color:#D6336C}
+@media(orientation:landscape) and (max-height:520px){
+ #side{width:64px;gap:3px;padding:4px 5px 4px calc(5px + env(safe-area-inset-left,0px))}
+ #side button{min-height:34px;max-height:none;padding:1px;gap:1px;border-radius:12px;font-size:.56rem}
+ #side button i{width:20px;height:20px;font-size:.8rem}#side #mode svg{width:15px;height:15px}
+ #top1{padding:4px 6px}
+ #msgbar{height:56px;padding:2px 4px 2px 8px;border-radius:14px}
+ #acts button{min-width:38px;padding:2px;font-size:1.05rem}#acts .tx{font-size:.5rem}
+}
+@media(max-width:560px){#acts button{min-width:38px}#side{width:66px}}
+/* ===== not landscape: Keyboard, Speak, Delete, Clear, Share sit in one row below the message box ===== */
+#optrow{display:flex;align-items:center;gap:6px;margin-top:6px}
+#optrow #mode{display:flex;flex-direction:row;align-items:center;gap:6px;flex:none;width:auto;min-width:0;min-height:44px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--blue);border:0;color:#fff;font-size:.74rem;font-weight:700;box-shadow:none}
+#optrow #mode i{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1rem}
+#optrow #mode svg{width:18px;height:18px}
+#optrow #acts{flex:1;justify-content:space-between;margin-left:0;padding-left:0;border-left:0;gap:2px}
+#optrow #acts button{flex:1;min-width:0}
+@media(max-width:480px){#optrow{gap:4px}#optrow #mode{padding:4px 9px 4px 5px;gap:4px}#optrow #mode i{width:24px;height:24px}#optrow #acts button{padding:3px 2px}}
+@media(max-width:560px){#side{padding-left:calc(5px + env(safe-area-inset-left,0px));padding-right:5px}#side button{font-size:.6rem;padding:4px 1px}}
+/* ===== not landscape: the message section runs across the top and the Menu column starts below it ===== */
+#content{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column}
+body.port #app{display:grid;grid-template-columns:78px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+body.port #app[hidden]{display:none}
+body.port #mainc{display:contents}
+body.port #top1{grid-column:1/-1;grid-row:1;padding:8px}
+body.port #side{grid-column:1;grid-row:2;min-height:0;border-top:0}
+body.port #content{grid-column:2;grid-row:2}
+@media(max-width:560px){body.port #app{grid-template-columns:66px minmax(0,1fr)}}
+/* start / next suggestion row: a few small cards */
+#sug{padding:4px 8px;gap:6px}#sug .lbl{font-size:.7rem}
+.sg{width:58px;height:58px;padding:3px;gap:0;border-width:2px;border-radius:12px}
+.sg .em{font-size:1.5rem}.sg img{width:32px;height:32px}.sg b{font-size:.62rem}
+@media(orientation:landscape) and (max-height:520px){#sug{padding:2px 6px}.sg{width:48px;height:44px;padding:2px}.sg .em{font-size:1.2rem}.sg img{width:24px;height:24px}.sg b{font-size:.56rem}}
+.pgrid .tile .em{font-size:clamp(1.2rem,min(44cqw,48cqh),5.5rem)}
+.pgrid .tile.fld .em{font-size:clamp(1.3rem,min(54cqw,56cqh),6.5rem)}
+.pgrid .tile .em{font-size:clamp(1rem,min(44cqw,48cqh),12rem)}
+.pgrid .tile.fld .em{font-size:clamp(1rem,min(54cqw,56cqh),14rem)}
+.pgrid .tile b{font-size:clamp(.5rem,min(calc(15cqw * var(--k,1)),15cqh),3rem)}
 </style></head><body>
 <div id="gate">
 <section id="scrLogin" class="gs" hidden><div class="gcard">
@@ -212,13 +268,8 @@ html.rotok #rot{display:none!important}
 <div id="svAdmin" hidden><h2 class="gh2">Requests (admin)</h2><div id="svList"></div></div></section>
 </div>
 <div id="app" hidden>
-<div id="top1">
-<div id="strip"><span id="seq"></span><span id="ph">Tap pictures to build a message</span><input id="sent" placeholder="Type here" autocomplete="off"></div>
-<div id="opts"><button id="mode" title="Switch between Picture and Keyboard mode"><i id="modeIco"></i><span id="modeLbl">Picture</span></button>
-<div id="acts"><button id="spk" class="pri" title="Speak">🔊<span class="tx"> Speak</span></button><button id="bk" title="Delete last word" aria-label="Delete last word">⌫<span class="tx"> Delete</span></button><button id="clr" title="Clear">✕<span class="tx"> Clear</span></button><button id="shr" title="Share">↗<span class="tx"> Share</span></button></div></div>
-</div>
-<div id="body">
 <nav id="side" aria-label="Tools">
+<button id="mode" title="Switch between Picture and Keyboard mode"><i id="modeIco"></i><span id="modeLbl">Picture</span></button>
 <button id="menu" title="Menu"><i>☰</i><span>Menu</span></button>
 <button id="ed" title="Edit cards"><i>✎</i><span>Edit</span></button>
 <button id="back" title="Back"><i>⬅</i><span>Back</span></button>
@@ -229,6 +280,12 @@ html.rotok #rot{display:none!important}
 <button id="mist" class="ms" title="Mistake: remove the last word"><i>✋</i><span>Mistake</span></button>
 </nav>
 <div id="mainc">
+<div id="top1"><div id="msgbar">
+<div id="strip"><span id="seq"></span><span id="ph">Tap pictures to build a message</span><input id="sent" placeholder="Type here" autocomplete="off"></div>
+<div id="acts"><button id="spk" title="Speak">🔊<span class="tx">Speak</span></button><button id="bk" title="Delete last word" aria-label="Delete last word">⌫<span class="tx">Delete</span></button><button id="clr" title="Clear everything">🧹<span class="tx">Clear</span></button><button id="shr" title="Share">💌<span class="tx">Share</span></button></div>
+</div>
+<div id="optrow" hidden></div></div>
+<div id="content">
 <div id="sug" aria-label="Suggested next pictures"></div>
 <div id="sbar"><input id="q" type="search" placeholder="Search words"><button id="qx" aria-label="Close search">✕</button></div>
 <main id="view"></main>
@@ -263,8 +320,8 @@ f_ppl|root|folder|👨‍👩‍👧|People|लोग|மக்கள்|మన�
 w_mom|f_ppl|person|👩|mom|माँ|அம்மா|అమ్మ|അമ്മ|आई|ಅಮ್ಮ
 w_dad|f_ppl|person|👨|dad|पापा|அப்பா|నాన్న|അച്ഛൻ|बाबा|ಅಪ್ಪ
 w_teach|f_ppl|person|🧑‍🏫|teacher|शिक्षक|ஆசிரியர்|ఉపాధ్యాయుడు|അധ്യാപകൻ|शिक्षक|ಶಿಕ್ಷಕ`;
-const DEF={lang:'en',alpha:false,pics:true,pw:'',bk:0,last:0,rate:1,pitch:1,voice:{},theme:'auto',size:'m',sub:true,tapspeak:true};
-const seed=()=>({items:SEED.split('\n').map(l=>{const p=l.split('|'),label={};Object.keys(L).forEach((k,i)=>label[k]=p[4+i]);return{id:p[0],parent:p[1],type:p[2]==='folder'?'folder':'word',pos:p[2],emoji:p[3],label}}),fav:[],hist:[],use:{},bi:{},rec:[],set:{...DEF,voice:{}},cols:{},trial:Date.now(),plan:''});
+const DEF={lang:'en',alpha:false,pics:true,pw:'',bk:0,last:0,rate:1,pitch:1,voice:{},theme:'auto',size:'m',sub:true,tapspeak:true,perAll:0};
+const seed=()=>({items:SEED.split('\n').map(l=>{const p=l.split('|'),label={};Object.keys(L).forEach((k,i)=>label[k]=p[4+i]);return{id:p[0],parent:p[1],type:p[2]==='folder'?'folder':'word',pos:p[2],emoji:p[3],label}}),fav:[],hist:[],use:{},bi:{},rec:[],set:{...DEF,voice:{}},cols:{},per:{},trial:Date.now(),plan:''});
 // ---- storage: Node backend first, browser storage as fallback ----
 const U=(()=>{try{let u=localStorage.getItem('ms_user');if(!u){u='u'+Math.random().toString(36).slice(2,10);localStorage.setItem('ms_user',u)}return u}catch(e){return'u'+Math.random().toString(36).slice(2,10)}})();
 let TOKEN='',AUTH=null,DEMO=false;try{TOKEN=localStorage.getItem('ms_token')||''}catch(e){}
@@ -306,7 +363,7 @@ function modal(title,fields=[],btns=['Save'],lock,chk){return new Promise(res=>{
  const h=fields.map(f=>{if(f.t==='html')return f.v;const id='f_'+f.k;let c;
   if(f.t==='select')c=`<select id="${id}">${f.o.map(o=>`<option value="${esc(o[0])}"${String(o[0])===String(f.v)?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
   else if(f.t==='area')c=`<textarea id="${id}" rows="5">${esc(f.v)}</textarea>`;
-  else c=`<input id="${id}" type="${f.t||'text'}" value="${esc(f.v)}"${f.acc?` accept="${f.acc}"`:''}${f.t==='range'?` min="${f.min||2}" max="${f.max||8}" step="${f.step||1}" oninput="this.nextElementSibling.textContent=this.value"`:''}>${f.t==='range'?`<output>${esc(f.v)}</output>`:''}`;
+  else c=`<input id="${id}" type="${f.t||'text'}" value="${esc(f.v)}"${f.acc?` accept="${f.acc}"`:''}${f.t==='range'?` min="${f.min??2}" max="${f.max??8}" step="${f.step??1}" oninput="this.nextElementSibling.textContent=this.value"`:''}>${f.t==='range'?`<output>${esc(f.v)}</output>`:''}`;
   return `<label>${f.l}${c}</label>`}).join('');
  dlg.innerHTML=`<h2>${title}</h2>${h}<p id="merr" role="alert" style="color:#d00;font-weight:700;margin:8px 0 0"></p><div class="row">${btns.map((b,i)=>`<button data-i="${i}"${i===0&&btns.length<4?' class="pri"':''}>${b}</button>`).join('')}${lock?'':'<button data-i="x">Close</button>'}</div>`;
  let done=false;dlg.onclose=()=>{if(!done&&!dlg.open)res(null)};
@@ -336,13 +393,13 @@ function sugg(){const words=S.items.filter(i=>i.type==='word'),last=seq[seq.leng
  else{const nx={person:{verb:1.2,social:.4},verb:{noun:1,desc:.9,person:.8,verb:.2},desc:{noun:1,person:.6,verb:.4},noun:{verb:.7,social:.4,desc:.4},social:{person:.6,verb:.6}}[last.pos]||{},lc=last.id&&byId(last.id);
   words.forEach(c=>add(c,nx[c.pos]||0));if(lc)words.filter(c=>c.parent===lc.parent).forEach(c=>add(c,.8));delete sc[last.id]}
  return words.filter(c=>sc[c.id]>0).sort((x,y)=>sc[y.id]-sc[x.id]||lab(x).localeCompare(lab(y))).slice(0,14)}
-function typedSug(){const q=typed.trim().toLowerCase();if(!q)return sugg().slice(0,10).map(c=>({c}));
+function typedSug(){const q=typed.trim().toLowerCase();if(!q)return sugg().slice(0,6).map(c=>({c}));
  const sk=skel(q),freq={},out=[],seen=new Set();S.hist.forEach(h=>h.toLowerCase().split(/\s+/).forEach(w=>freq[w]=(freq[w]||0)+1));
  S.items.filter(i=>i.type==='word').forEach(c=>{const l=lab(c).toLowerCase(),e=(c.label.en||'').toLowerCase(),m=l.startsWith(q)||e.startsWith(q)?2:(sk&&(skel(l).startsWith(sk)||skel(e).startsWith(sk))?1:0);if(m){seen.add(l);out.push({c,sc:m*100+(S.use[c.id]||0)})}});
  Object.keys(freq).forEach(w=>{if(!seen.has(w)&&w.startsWith(q)&&w!==q)out.push({w,sc:150+freq[w]})});
  return out.sort((x,y)=>y.sc-x.sc).slice(0,10)}
 function drawSug(){const el=$('sug');if(!S||$('q').value){el.style.display='none';return}
- const items=mode==='kb'?typedSug():sugg().map(c=>({c}));if(!items.length){el.style.display='none';return}el.style.display='flex';
+ const items=mode==='kb'?typedSug():sugg().slice(0,6).map(c=>({c}));if(!items.length){el.style.display='none';return}el.style.display='flex';
  const lbl=mode==='kb'&&typed.trim()?'Tap:':(seq.length?'Next:':'Start:');
  el.innerHTML=`<span class="lbl">${lbl}</span>`+items.map(x=>{const c=x.c;return c?`<button class="sg" data-s="${c.id}" title="${esc(lab(c))}" style="background:${POS[c.pos]?.[1]||POS.misc[1]}">${c.img?`<img src="${PU(c.img)}" alt="">`:`<span class="em">${c.emoji}</span>`}<b>${esc(lab(c))}</b></button>`:`<button class="sg" data-w="${esc(x.w)}" title="${esc(x.w)}" style="background:${POS.misc[1]}"><span class="em" style="font-size:1.7rem;font-weight:700">${esc(x.w[0].toUpperCase())}</span><b>${esc(x.w)}</b></button>`}).join('')}
 function commit(){typed.trim().split(/\s+/).filter(Boolean).forEach(w=>pushTok(tokFor(w)));typed='';$('sent').value='';drawSeq()}
@@ -352,6 +409,7 @@ const EMO='😀 😃 😄 😁 😊 🥰 😍 😎 🤗 😴 😢 😭 😡 😮
 // ---- picture mode ----
 const gridCols=n=>(n=Math.min(n||0,6))?`repeat(${n},minmax(0,1fr))`:'repeat(auto-fill,minmax(var(--mw,100px),1fr))';
 const kf=t=>{const n=[...t].length;return n<=8?1:n<=14?.85:n<=22?.7:n<=32?.58:.48};
+function perFor(f){const v=S.per&&S.per[f];return v!=null?v:(S.set.perAll||0)}
 function pic(){const q=$('q').value.trim().toLowerCase();
  const list=q?S.items.filter(i=>Object.values(i.label).some(l=>l.toLowerCase().includes(q))):kids(cur);
  const cols=Math.min(S.cols[cur]||0,6);
@@ -414,15 +472,19 @@ const PG={},LS=matchMedia('(orientation:landscape) and (max-height:520px)');
 function fitLabels(){const bs=[...document.querySelectorAll('#pages .tile b')];bs.forEach(b=>{b.style.fontSize=''});let todo=bs;
  for(let k=0;k<6&&todo.length;k++){const bad=todo.filter(b=>b.getClientRects().length&&(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1));bad.forEach(b=>{const f=parseFloat(getComputedStyle(b).fontSize);if(f>7)b.style.fontSize=(f*.88)+'px'});todo=bad}}
 function fitGrid(){const pg=$('pages');if(!pg)return;const pager=$('pager'),v=$('view'),tiles=[...pg.querySelectorAll('.tile')];if(!tiles.length)return;
- const GAP=10,W=pager.clientWidth;if(W<50)return;const crumb=v.querySelector('.crumb'),cs=getComputedStyle(v),
+ const W=pager.clientWidth;if(W<50)return;const crumb=v.querySelector('.crumb'),cs=getComputedStyle(v),
   availH=v.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(crumb?crumb.offsetHeight+(LS.matches?4:10):0),
-  n=tiles.length,fixed=Math.min(S.cols[cur]||0,6),px={s:78,m:100,l:135,xl:180}[S.set.size]||100,
-  cols=fixed||Math.max(2,Math.min(8,Math.floor((W+GAP)/(px+GAP)))),cw=(W-(cols-1)*GAP)/cols,
-  calc=h=>{const th=Math.max(60,Math.min(cw*.66,180)),rows=Math.max(1,Math.min(Math.floor((h+GAP)/(th+GAP)),Math.ceil(n/cols)));return{rows,ch:Math.max(48,Math.min((h-(rows-1)*GAP)/rows,cw*.72))}};
- let{rows,ch}=calc(availH),per=cols*rows,pages=Math.ceil(n/per);
- if(pages>1){({rows,ch}=calc(availH-(LS.matches?0:40)));per=cols*rows;pages=Math.ceil(n/per)}
+  n=tiles.length,N=Math.min(Math.max(perFor(cur)|0,0),75),land=LANDM.matches,reserve=LS.matches?0:40;
+ let GAP=10,cols,rows,ch,per,pages,cw;
+ if(N){GAP=N>45?4:N>20?6:8;per=N;pages=Math.ceil(n/per);const H=availH-(pages>1?reserve:0),maxC=land?15:6,maxR=land?5:13;let best=null;
+  for(let c=1;c<=Math.min(maxC,per);c++){const r=Math.ceil(per/c);if(r>maxR)continue;const w=(W-(c-1)*GAP)/c,h=Math.min(w*.62,(H-(r-1)*GAP)/r);if(h<=0)continue;const ra=w/h,sc=w*h*Math.pow(Math.min(1,2.4/ra),2);if(!best||sc>best.sc)best={c,r,w,h,sc}}
+  if(!best){const c=maxC,r=maxR,w=(W-(c-1)*GAP)/c;best={c,r,w,h:Math.max(20,Math.min(w*.62,(H-(r-1)*GAP)/r))}}
+  cols=best.c;rows=best.r;ch=best.h;cw=best.w}
+ else{const px={s:78,m:100,l:135,xl:180}[S.set.size]||100;cols=Math.max(2,Math.min(8,Math.floor((W+GAP)/(px+GAP))));cw=(W-(cols-1)*GAP)/cols;
+  const calc=h=>{const th=Math.max(54,Math.min(cw*.6,170)),r=Math.max(1,Math.min(Math.floor((h+GAP)/(th+GAP)),Math.ceil(n/cols)));return{r,c:Math.max(44,Math.min((h-(r-1)*GAP)/r,cw*.64))}};
+  let a=calc(availH);rows=a.r;ch=a.c;per=cols*rows;pages=Math.ceil(n/per);if(pages>1){a=calc(availH-reserve);rows=a.r;ch=a.c;per=cols*rows;pages=Math.ceil(n/per)}}
  const key=cur+'|'+($('q').value?'s':''),idx=Math.min(PG[key]||0,pages-1);
- pg.innerHTML='';for(let i=0;i<pages;i++){const d=document.createElement('div');d.className='pgrid grid'+(edit?' editing':'');d.style.cssText=`grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},${ch}px)`;d.dataset.t=cw<56?'xs':cw<72?'s':'';tiles.slice(i*per,(i+1)*per).forEach(t=>d.appendChild(t));pg.appendChild(d)}
+ pg.innerHTML='';for(let i=0;i<pages;i++){const d=document.createElement('div');d.className='pgrid grid'+(edit?' editing':'');d.style.cssText=`grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},${ch}px);gap:${GAP}px`;d.dataset.t=cw<56?'xs':cw<72?'s':'';tiles.slice(i*per,(i+1)*per).forEach(t=>d.appendChild(t));pg.appendChild(d)}
  pg.style.height=(rows*ch+(rows-1)*GAP)+'px';pg.scrollLeft=idx*W;
  const dots=$('pdots'),mark=i=>dots.querySelectorAll('.pd').forEach((d,j)=>d.classList.toggle('on',j===i));
  dots.innerHTML=pages>1?'<button class="pa" data-pg="-1" aria-label="Previous page">‹</button>'+Array.from({length:pages},(_,i)=>'<span class="pd"></span>').join('')+'<button class="pa" data-pg="1" aria-label="Next page">›</button>':'';
@@ -438,7 +500,7 @@ function speak(){commit();const t=full();if(!t)return;say(t);S.hist=[t,...S.hist
 // ---- backup, restore, import/export ----
 async function backup(auto){S.set.last=Date.now();try{await api('backup',{method:'POST',body:JSON.stringify(S)});net(1);if(!auto)toast('Backed up to server')}catch(e){try{const b=local(SK()+'_bk')||[];b.unshift(JSON.stringify(S));localStorage.setItem(SK()+'_bk',JSON.stringify(b.slice(0,3)));if(!auto)toast('Backed up on this device')}catch(x){toast('Backup failed')}}save()}
 setInterval(()=>{if(S&&S.set.bk&&Date.now()-S.set.last>=S.set.bk*60000)backup(true)},30000);
-const load=o=>{if(!o||!Array.isArray(o.items))return toast('Not a valid Mr.Speechie file');S=o;S.set={...DEF,voice:{},...S.set};S.cols=S.cols||{};S.fav=S.fav||[];S.hist=S.hist||[];S.use=S.use||{};S.bi=S.bi||{};S.rec=S.rec||[];cur='root';save();applySet();render();toast('Vocabulary restored')};
+const load=o=>{if(!o||!Array.isArray(o.items))return toast('Not a valid Mr.Speechie file');S=o;S.set={...DEF,voice:{},...S.set};S.cols=S.cols||{};S.fav=S.fav||[];S.hist=S.hist||[];S.use=S.use||{};S.bi=S.bi||{};S.rec=S.rec||[];S.per=S.per||{};cur='root';save();applySet();render();toast('Vocabulary restored')};
 async function restore(){let names=[];try{names=(await api('backups')).names}catch(e){names=(local(SK()+'_bk')||[]).map((_,i)=>'local '+(i+1))}
  if(!names.length)return toast('No backups yet');const r=await modal('Restore backup',[],names);if(!r||r.i<0)return;
  try{load(await api('restore?name='+encodeURIComponent(names[r.i])))}catch(e){load(JSON.parse((local(SK()+'_bk')||[])[r.i]))}}
@@ -459,7 +521,7 @@ async function settings(){const lg=S.set.lang,vs=(()=>{try{return speechSynthesi
  const x=await modal('Settings',[
   {k:'theme',l:'Theme',t:'select',v:S.set.theme,o:[['auto','Match my device'],['light','Light'],['dark','Dark']]},
   {k:'size',l:'Card size (when cards per row is Auto)',t:'select',v:S.set.size,o:[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra large']]},
-  {k:'cols',l:'Cards per row in this folder',t:'select',v:Math.min(S.cols[cur]||0,6),o:[[0,'Auto (uses the card size below)'],...[2,3,4,5,6].map(n=>[n,n+' per row'])]},
+  {k:'per',l:'Cards on one screen, 1 to 75 (0 = Auto)',t:'range',v:perFor(cur),min:0,max:75,step:1},{k:'perAll',l:'Use this number for',t:'select',v:0,o:[[0,'This folder only'],[1,'All folders']]},
   {...yn('alpha','Alphabetical A to Z','As arranged'),l:'Order of words'},{...yn('pics','Show','Hide (advanced users)'),l:'Pictures on cards'},
   {...yn('sub','Show','Hide'),l:'English word under the native word'},{...yn('tapspeak','Yes','No, only the Speak button'),l:'Speak a card when tapped'},
   {k:'rate',l:'Speech speed',t:'range',v:S.set.rate,min:.5,max:1.5,step:.1},{k:'pitch',l:'Voice pitch',t:'range',v:S.set.pitch,min:.5,max:2,step:.1},
@@ -468,7 +530,7 @@ async function settings(){const lg=S.set.lang,vs=(()=>{try{return speechSynthesi
   {k:'pw',l:'Password for Settings and Edit (blank for none)',v:S.set.pw}],['Save','Save and test voice']);
  if(!x||x.i<0)return;const v=x.v;
  Object.assign(S.set,{theme:v.theme,size:v.size,alpha:v.alpha==1,pics:v.pics==1,sub:v.sub==1,tapspeak:v.tapspeak==1,rate:+v.rate,pitch:+v.pitch,bk:+v.bk,pw:v.pw});
- S.set.voice[lg]=v.voice;S.cols[cur]=+v.cols;save();applySet();render();toast('Settings saved');if(x.i===1)say(byId('w_i')?lab(byId('w_i')):'Hello')}
+ S.set.voice[lg]=v.voice;if(+v.perAll===1){S.set.perAll=+v.per;S.per={}}else S.per[cur]=+v.per;save();applySet();render();toast('Settings saved');if(x.i===1)say(byId('w_i')?lab(byId('w_i')):'Hello')}
 async function bookTherapy(){const x=await modal('Book a Teletherapy session',[{k:'n',l:'Name',v:''},{k:'c',l:'Phone or email',v:''},{k:'d',l:'Preferred date and time',t:'datetime-local',v:''},{k:'m',l:'What would you like help with?',t:'area',v:''}],['Request session']);if(x&&x.v.n)send('teletherapy',x.v)}
 async function menu(){const M=['Settings','Back up now','Restore backup','Export file','Import file','Share folder','Print book','Help and support','Teletherapy','Plans','Full screen','Home page','Log out'];
  const r=await modal('Menu',[],M);if(!r||r.i<0)return;const m=M[r.i];
@@ -549,6 +611,12 @@ $('lgVerify').onclick=async()=>{const c=$('lgOtp').value.trim();if(!/^\d{6}$/.te
  try{const r=await api('auth/verify',{method:'POST',body:JSON.stringify({email:pendEmail,code:c})});TOKEN=r.token;try{localStorage.setItem('ms_token',TOKEN)}catch(e){}AUTH={email:r.email,role:r.role,uid:r.uid};showHub()}
  catch(e){lerr((e&&e.msg)||'Could not verify the code.')}};
 $('hubOut').onclick=logout;$('goAAC').onclick=()=>{if(matchMedia('(pointer:coarse)').matches)goLandscape();enterApp()};$('goSV').onclick=showSV;$('svBack').onclick=showHub;$('svBook').onclick=bookTherapy;
+const LANDM=matchMedia('(orientation:landscape)');
+function place(){const land=LANDM.matches,side=$('side'),box=$('msgbar'),row=$('optrow');
+ if(land){if($('acts').parentNode!==box)box.appendChild($('acts'));if($('mode').parentNode!==side)side.insertBefore($('mode'),side.firstChild);row.hidden=true}
+ else{row.hidden=false;if($('mode').parentNode!==row)row.appendChild($('mode'));if($('acts').parentNode!==row)row.appendChild($('acts'))}
+ document.body.classList.toggle('port',!land);if(typeof S!=='undefined'&&S&&mode==='pic')requestAnimationFrame(fitGrid)}
+LANDM.addEventListener('change',place);place();
 async function goLandscape(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
 $('rotFull').onclick=goLandscape;$('rotGo').onclick=()=>{document.documentElement.classList.add('rotok');try{sessionStorage.setItem('rotok','1')}catch(e){}};
 try{if(sessionStorage.getItem('rotok')==='1')document.documentElement.classList.add('rotok')}catch(e){}
