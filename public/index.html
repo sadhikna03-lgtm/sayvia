@@ -292,6 +292,7 @@ dialog:has(.ppHead){background:#fff!important;color:#000!important;border-color:
 /* Home and Auto together, in the centre */
 .crumb{justify-content:flex-start!important;gap:8px;margin-bottom:10px!important}.crumb>*{order:3}.crumb>[data-go="root"]{order:1}.crumb>.cardsb{order:2;margin:0!important}
 @media(orientation:landscape) and (max-height:520px){.crumb>.cardsb{margin:0!important}.crumb{margin-bottom:8px!important}}
+#pdots:empty{display:none;min-height:0}
 </style></head><body>
 <div id="gate">
 <section id="scrLogin" class="gs" hidden><div class="gcard">
@@ -575,7 +576,7 @@ function fitLabels(){const bs=[...document.querySelectorAll('#pages .tile b')];b
  for(let k=0;k<6&&todo.length;k++){const bad=todo.filter(b=>b.getClientRects().length&&(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1));bad.forEach(b=>{const f=parseFloat(getComputedStyle(b).fontSize);if(f>7)b.style.fontSize=(f*.88)+'px'});todo=bad}}
 function fitGrid(){const pg=$('pages');if(!pg)return;const pager=$('pager'),v=$('view'),tiles=[...pg.querySelectorAll('.tile')];if(!tiles.length)return;
  const W=pager.clientWidth;if(W<50)return;const crumb=v.querySelector('.crumb'),cs=getComputedStyle(v),
-  availH=v.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(crumb?crumb.offsetHeight+(LS.matches?8:10):0),
+  availH=v.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(($('pdots').innerHTML&&getComputedStyle($('pdots')).position!=='absolute')?$('pdots').offsetHeight:0)-(crumb?crumb.offsetHeight+(LS.matches?8:10):0),
   n=tiles.length,N=Math.min(Math.max(perFor(cur)|0,0),117),reserve=LS.matches?0:40;
  let GAP=10,cols,rows,ch,per,pages,cw;
  const FIX={117:[9,13],96:[8,12],77:[7,11],60:[6,10],40:[5,8],24:[4,6],15:[3,5],8:[2,4],4:[2,2],3:[2,2],2:[2,1],1:[1,1]};
@@ -596,7 +597,7 @@ function fitGrid(){const pg=$('pages');if(!pg)return;const pager=$('pager'),v=$(
  const dots=$('pdots'),mark=i=>{dots.querySelectorAll('.pd').forEach((d,j)=>d.classList.toggle('on',j===i));const pn=dots.querySelector('.pn');if(pn)pn.textContent=(i+1)+' / '+pages};
  dots.innerHTML=pages>1?'<button class="pa" data-pg="-1" aria-label="Previous page">‹</button>'+(pages>7?'<span class="pn"></span>':Array.from({length:pages},(_,i)=>'<span class="pd"></span>').join(''))+'<button class="pa" data-pg="1" aria-label="Next page">›</button>':'';
  mark(idx);let tm;pg.onscroll=()=>{clearTimeout(tm);tm=setTimeout(()=>{const i=Math.round(pg.scrollLeft/W);PG[key]=i;mark(i)},60)};fitLabels()}
-addEventListener('resize',()=>{if(S&&mode==='pic')fitGrid()});
+addEventListener('resize',()=>{if(S&&mode==='pic')fitGrid()});try{let raf=0;new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(S&&mode==='pic')fitGrid()})}).observe($('view'));document.fonts&&document.fonts.ready.then(()=>{if(S&&mode==='pic')fitGrid()})}catch(e){}
 function render(){
  $('lg').querySelector('span').textContent=L[S.set.lang];
  $('ed').classList.toggle('on',edit);setModeBtn();$('sent').value=typed;drawSeq();
@@ -639,7 +640,7 @@ async function settings(){const lg=S.set.lang,vs=(()=>{try{return speechSynthesi
  Object.assign(S.set,{theme:v.theme,size:v.size,alpha:v.alpha==1,pics:v.pics==1,sub:v.sub==1,tapspeak:v.tapspeak==1,autospeak:v.autospeak==1,folderspeak:v.folderspeak==1,vsrc:v.vsrc,spk:v.spk,rate:+v.rate,pitch:+v.pitch,bk:+v.bk,pw:v.pw});
  S.set.voice[lg]=v.voice;if(+v.perAll===1){S.set.perAll=+v.per;S.per={}}else S.per[cur]=+v.per;save();applySet();render();toast('Settings saved');if(x.i===1)say(byId('w_i')?lab(byId('w_i')):'Hello')}
 async function bookTherapy(){const x=await modal('Book a Teletherapy session',[{k:'n',l:'Name',v:''},{k:'c',l:'Phone or email',v:''},{k:'d',l:'Preferred date and time',t:'datetime-local',v:''},{k:'m',l:'What would you like help with?',t:'area',v:''}],['Request session']);if(x&&x.v.n)send('teletherapy',x.v)}
-async function menu(){const M=['Settings','Cards on screen','Back up now','Restore backup','Export file','Import file','Share folder','Print book','Help and support','Teletherapy','Plans','Full screen','Home page','Log out'];
+async function menu(){const M=['Settings','Cards on screen','Back up now','Restore backup','Export file','Import file','Share folder','Print book','Help and support','Teletherapy','Plans','Full screen','Screen direction','Home page','Log out'];
  const r=await modal('Menu',[],M);if(!r||r.i<0)return;const m=M[r.i];
  if(m==='Settings'){if(!await gate())return;await settings()}
  else if(m==='Cards on screen')cardsDialog();else if(m==='Back up now')backup();else if(m==='Restore backup')restore();else if(m==='Export file')exportFile();
@@ -647,7 +648,7 @@ async function menu(){const M=['Settings','Cards on screen','Back up now','Resto
  else if(m==='Share folder')shareFolder();else if(m==='Print book')printBook();
  else if(m==='Help and support'){const x=await modal('Help and support',[{t:'html',v:FAQ},{k:'n',l:'Your name',v:''},{k:'m',l:'Message to the support desk',t:'area',v:''}],['Send message']);if(x&&x.v.m)send('support',x.v)}
  else if(m==='Teletherapy')bookTherapy()
- else if(m==='Plans')plans(false);else if(m==='Full screen'){if(document.fullscreenElement)document.exitFullscreen();else goLandscape()}else if(m==='Home page'){if(AS)leaveAS();else showHub()}else if(m==='Log out')logout()}
+ else if(m==='Plans')plans(false);else if(m==='Full screen'){if(document.fullscreenElement)document.exitFullscreen();else goLandscape()}else if(m==='Screen direction')screenDirection();else if(m==='Home page'){if(AS)leaveAS();else showHub()}else if(m==='Log out')logout()}
 async function send(route,data){try{await api(route,{method:'POST',body:JSON.stringify(data)});toast('Sent. We will get back to you.')}catch(e){toast('Server offline. Please try again later.')}}
 async function plans(lock){const d=daysLeft(),r=await modal(S.plan?'Your plan: '+S.plan:(d>0?`Free trial: ${d} days left`:'Your free trial has ended'),[{t:'html',v:'<p>Choose a plan to keep every feature. No card is needed during the trial.</p><p><small>Payment gateway is not connected in this build, so choosing a plan only records your choice.</small></p>'}],['Monthly','Yearly','Lifetime'],lock);
  if(r&&r.i>=0){S.plan=['Monthly','Yearly','Lifetime'][r.i];save();send('subscribe',{plan:S.plan});render()}else if(lock)plans(true)}
@@ -777,12 +778,21 @@ $('lgVerify').onclick=async()=>{const c=$('lgOtp').value.trim();if(!/^\d{6}$/.te
 $('hubOut').onclick=logout;$('goAAC').onclick=()=>{if(matchMedia('(pointer:coarse)').matches)goLandscape();enterApp()};$('goSV').onclick=showSV;$('svBack').onclick=showHub;$('svBook').onclick=bookTherapy;
 
 // keep landscape when coming back to the app (browsers drop the lock when you leave)
+const ORI=()=>{try{return localStorage.getItem('ms_orient')||'landscape'}catch(e){return'landscape'}};
+const setORI=v=>{try{localStorage.setItem('ms_orient',v)}catch(e){}};
+async function applyOrient(){const o=ORI();try{if(o==='auto'){if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();return}
+ const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});
+ if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock(o==='portrait'?'portrait':'landscape')}catch(e){}}
+async function goLandscape(){return applyOrient()}
 (function(){const coarse=matchMedia('(pointer:coarse)'),port=matchMedia('(orientation:portrait)');
- const lockNow=()=>{try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
+ const lockNow=()=>{const o=ORI();if(o==='auto')return;try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock(o==='portrait'?'portrait':'landscape').catch(()=>{})}catch(e){}};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&coarse.matches)lockNow()});
  addEventListener('focus',()=>{if(coarse.matches)lockNow()});addEventListener('pageshow',()=>{if(coarse.matches)lockNow()});
- document.addEventListener('pointerdown',()=>{if(coarse.matches&&(port.matches||!document.fullscreenElement)&&AUTH)goLandscape()},{capture:true,passive:true});
+ document.addEventListener('pointerdown',()=>{const o=ORI();if(o==='auto'||!coarse.matches||!AUTH)return;const wrong=o==='portrait'?!port.matches:port.matches;if(wrong||!document.fullscreenElement)applyOrient()},{capture:true,passive:true});
 })();
-async function goLandscape(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
+async function screenDirection(){const o=ORI(),nm={landscape:'Horizontal',portrait:'Vertical',auto:'Auto'};
+ const x=await modal('Screen direction',[{t:'html',v:`<p>Now: <b>${nm[o]}</b>. Horizontal holds the phone sideways, Vertical holds it upright, Auto follows how you turn the phone.</p>`}],['Horizontal','Vertical','Auto']);
+ if(!x||x.i<0||x.i>2)return;const v=['landscape','portrait','auto'][x.i];setORI(v);await applyOrient();
+ const port=matchMedia('(orientation:portrait)').matches;if(v==='landscape'&&port)toast('Turn your phone sideways if it does not turn by itself.');else if(v==='portrait'&&!port)toast('Hold your phone upright if it does not turn by itself.');else toast('Screen direction: '+nm[v])}
 (async function boot(){try{AUTH=await api('auth/me')}catch(e){if(noServer(e)){const d=local('ms_demo');if(d&&d.demo){AUTH=d;DEMO=true}}}AUTH?showHub():showLogin()})();
 </script></body></html>
