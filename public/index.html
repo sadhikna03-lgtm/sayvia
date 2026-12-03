@@ -290,8 +290,8 @@ dialog:has(.ppHead){background:#fff!important;color:#000!important;border-color:
 .ppList button.on .ck{background:#0F4AA6}#cinfo{color:#000}
 .ppBack{font-size:2.4rem!important;font-weight:700;color:#000!important}
 /* Home and Auto together, in the centre */
-.crumb{justify-content:center!important}.crumb>*{order:3}.crumb>[data-go="root"]{order:1}.crumb>.cardsb{order:2;margin:0!important}
-@media(orientation:landscape) and (max-height:520px){.crumb>.cardsb{margin:0!important}}
+.crumb{justify-content:flex-start!important;gap:8px;margin-bottom:10px!important}.crumb>*{order:3}.crumb>[data-go="root"]{order:1}.crumb>.cardsb{order:2;margin:0!important}
+@media(orientation:landscape) and (max-height:520px){.crumb>.cardsb{margin:0!important}.crumb{margin-bottom:8px!important}}
 </style></head><body>
 <div id="gate">
 <section id="scrLogin" class="gs" hidden><div class="gcard">
@@ -575,7 +575,7 @@ function fitLabels(){const bs=[...document.querySelectorAll('#pages .tile b')];b
  for(let k=0;k<6&&todo.length;k++){const bad=todo.filter(b=>b.getClientRects().length&&(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1));bad.forEach(b=>{const f=parseFloat(getComputedStyle(b).fontSize);if(f>7)b.style.fontSize=(f*.88)+'px'});todo=bad}}
 function fitGrid(){const pg=$('pages');if(!pg)return;const pager=$('pager'),v=$('view'),tiles=[...pg.querySelectorAll('.tile')];if(!tiles.length)return;
  const W=pager.clientWidth;if(W<50)return;const crumb=v.querySelector('.crumb'),cs=getComputedStyle(v),
-  availH=v.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(crumb?crumb.offsetHeight+(LS.matches?4:10):0),
+  availH=v.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(crumb?crumb.offsetHeight+(LS.matches?8:10):0),
   n=tiles.length,N=Math.min(Math.max(perFor(cur)|0,0),117),reserve=LS.matches?0:40;
  let GAP=10,cols,rows,ch,per,pages,cw;
  const FIX={117:[9,13],96:[8,12],77:[7,11],60:[6,10],40:[5,8],24:[4,6],15:[3,5],8:[2,4],4:[2,2],3:[2,2],2:[2,1],1:[1,1]};
