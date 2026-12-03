@@ -740,6 +740,14 @@ $('lgVerify').onclick=async()=>{const c=$('lgOtp').value.trim();if(!/^\d{6}$/.te
  try{const r=await api('auth/verify',{method:'POST',body:JSON.stringify({email:pendEmail,code:c})});TOKEN=r.token;try{localStorage.setItem('ms_token',TOKEN)}catch(e){}AUTH={email:r.email,role:r.role,uid:r.uid};showHub()}
  catch(e){lerr((e&&e.msg)||'Could not verify the code.')}};
 $('hubOut').onclick=logout;$('goAAC').onclick=()=>{if(matchMedia('(pointer:coarse)').matches)goLandscape();enterApp()};$('goSV').onclick=showSV;$('svBack').onclick=showHub;$('svBook').onclick=bookTherapy;
+
+// keep landscape when coming back to the app (browsers drop the lock when you leave)
+(function(){const coarse=matchMedia('(pointer:coarse)'),port=matchMedia('(orientation:portrait)');
+ const lockNow=()=>{try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&coarse.matches)lockNow()});
+ addEventListener('focus',()=>{if(coarse.matches)lockNow()});addEventListener('pageshow',()=>{if(coarse.matches)lockNow()});
+ document.addEventListener('pointerdown',()=>{if(coarse.matches&&(port.matches||!document.fullscreenElement)&&AUTH)goLandscape()},{capture:true,passive:true});
+})();
 async function goLandscape(){try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
 (async function boot(){try{AUTH=await api('auth/me')}catch(e){if(noServer(e)){const d=local('ms_demo');if(d&&d.demo){AUTH=d;DEMO=true}}}AUTH?showHub():showLogin()})();
 </script></body></html>
