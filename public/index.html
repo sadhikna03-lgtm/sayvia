@@ -273,6 +273,22 @@ dialog:has(.ppHead){max-width:min(94vw,520px);padding:0;background:#FFE4CC;borde
 .pgrid.fx .tile .em{font-size:var(--em)}.pgrid.fx .tile b{font-size:var(--fs);line-height:1.1}.pgrid.fx .tile img.pic{width:auto;height:auto;max-width:100%;max-height:var(--img)}.pgrid.fx .tile{padding:2px 6px;aspect-ratio:auto}
 .pgrid.wd .tile{flex-direction:row;justify-content:center;align-items:center;gap:.5em}.pgrid.wd .tile .pc{flex:0 0 auto;width:auto}.pgrid.wd .tile b{-webkit-line-clamp:1;max-width:70%}.pgrid.wd .tile small{display:none}
 .pn{font-weight:700;font-size:.85rem;padding:0 6px;color:var(--blue)}
+/* breadcrumb row: Home and Auto pills, centred and matching */
+.crumb{align-items:center;min-height:38px}
+.crumb button,.cardsb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;line-height:1;font-size:.95rem;font-weight:700;border-radius:999px;box-sizing:border-box}
+.crumb button{background:var(--card);color:var(--blue);border:2px solid var(--blue);box-shadow:0 2px 0 rgba(15,74,166,.18)}
+.crumb button[data-go="root"]{background:linear-gradient(180deg,#2b6fd6,var(--blue));color:#fff;border-color:var(--blue);box-shadow:0 3px 0 rgba(15,74,166,.35),0 4px 10px rgba(15,74,166,.18)}
+.crumb .cardsb{background:var(--card);color:var(--blue);border-color:var(--blue)}
+.crumb button:active,.cardsb:active{transform:translateY(2px);box-shadow:none}
+.cardsb{border:2px solid var(--blue);color:var(--blue);background:var(--card);box-shadow:0 2px 0 rgba(15,74,166,.18)}
+.crumb .sep{font-size:1.2rem;line-height:1}
+@media(max-height:480px){.crumb{min-height:30px}.crumb button,.cardsb{height:28px;padding:0 12px;font-size:.82rem}}
+dialog:has(.ppHead){background:#fff!important;color:#000!important;border-color:#0F4AA6}
+.ppHead{background:#fff}.ppHead h2{color:#000}.ppBack{color:#000}
+.ppScope{color:#000}.ppScope select{background:#fff;color:#000;border:2px solid #000}
+.ppList{background:#fff;border:2px solid #000}.ppList button{color:#000;border-bottom:1px solid #000}.ppList button:hover{background:#f2f2f2}
+.ppList button.on .ck{background:#0F4AA6}#cinfo{color:#000}
+.ppBack{font-size:2.4rem!important;font-weight:700;color:#000!important}
 </style></head><body>
 <div id="gate">
 <section id="scrLogin" class="gs" hidden><div class="gcard">
