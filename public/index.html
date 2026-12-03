@@ -24,7 +24,7 @@ main{padding:12px;max-width:1100px;margin:0 auto}
 .crumb{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .grid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:10px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:var(--th,110px);position:relative;padding:8px;border:3px solid rgba(0,0,0,.3);border-radius:18px;color:#17233B;text-align:center;transition:transform .15s}
-.tile .em{font-size:var(--em,2.4rem);line-height:1}.tile b{font-size:var(--fs,1.1rem)}.tile small{opacity:.75}.tile img{max-width:100%;max-height:70px;border-radius:8px}
+.tile .em{font-size:var(--em,2.4rem);line-height:1}.tile b{font-size:var(--fs,1.1rem)}.tile small{opacity:.75}.tile img{max-width:100%;max-height:var(--img,70px);border-radius:8px}
 .tile.big{transform:scale(1.18);z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .editing .tile{border-style:dashed}.add{background:var(--card);color:var(--ink)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{font-size:1.15rem;border-color:var(--blue)}
@@ -261,6 +261,18 @@ body:not(.kb) #acts #mic,body:not(.kb) #acts #osk{display:none!important}#mic.on
 #side button span,#side #mode span{font-size:.52rem!important}
 #dlg{padding:12px 16px!important;max-height:96vh!important}#dlg h2{margin:0 0 6px!important;font-size:1.1rem}#dlg button{padding:5px 11px;font-size:.85rem}#dlg .row{gap:5px}
 }
+#side #mode span{font-size:.62rem;letter-spacing:-.2px}
+dialog:has(.ppHead){max-width:min(94vw,520px);padding:0;background:#FFE4CC;border-color:#E9A66B;overflow:hidden;max-height:94vh;display:flex;flex-direction:column}dialog:has(.ppHead)[open]{display:flex}
+.ppHead{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#FFE4CC}.ppHead h2{margin:0;font-size:1.15rem;color:#B8731B;font-weight:700}.ppBack{border:0;background:none;font-size:2rem;line-height:1;padding:0 12px;color:#17233B}
+.ppScope{margin:0;padding:2px 16px 6px;font-size:.8rem;color:#6a4a1d}.ppScope select{padding:6px}
+.ppList{margin:0 10px 8px;background:#F2CFA6;border-radius:18px;padding:0 14px;overflow-y:auto;flex:1 1 auto;min-height:0}
+.ppList button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid #B7905F;background:none;border-radius:0;padding:14px 4px;font-size:1.05rem;color:#3b2a14;cursor:pointer}.ppList button:last-child{border-bottom:0}.ppList button.on{font-weight:700}
+.ppList .ck{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem}.ppList button.on .ck{background:#C27A18}
+#cinfo{margin:0;padding:0 16px 8px;font-size:.75rem;color:#6a4a1d}
+@media(max-height:400px){.ppList button{padding:8px 4px;font-size:.95rem}.ppHead{padding:4px 12px}}
+.pgrid.fx .tile .em{font-size:var(--em)}.pgrid.fx .tile b{font-size:var(--fs);line-height:1.1}.pgrid.fx .tile img.pic{width:auto;height:auto;max-width:100%;max-height:var(--img)}.pgrid.fx .tile{padding:2px 6px;aspect-ratio:auto}
+.pgrid.wd .tile{flex-direction:row;justify-content:center;align-items:center;gap:.5em}.pgrid.wd .tile .pc{flex:0 0 auto;width:auto}.pgrid.wd .tile b{-webkit-line-clamp:1;max-width:70%}.pgrid.wd .tile small{display:none}
+.pn{font-weight:700;font-size:.85rem;padding:0 6px;color:var(--blue)}
 </style></head><body>
 <div id="gate">
 <section id="scrLogin" class="gs" hidden><div class="gcard">
@@ -466,19 +478,18 @@ const EMO='😀 😃 😄 😁 😊 🥰 😍 😎 🤗 😴 😢 😭 😡 😮
 // ---- picture mode ----
 const gridCols=n=>(n=Math.min(n||0,6))?`repeat(${n},minmax(0,1fr))`:'repeat(auto-fill,minmax(var(--mw,100px),1fr))';
 const kf=t=>{const n=[...t].length;return n<=8?1:n<=14?.85:n<=22?.7:n<=32?.58:.48};
+const PRESETS=[[0,'Auto (best fit for this screen)'],[117,'Very Small (117 pictures)'],[96,'Very Small (96 pictures)'],[77,'Small (77 pictures)'],[60,'Small (60 pictures)'],[40,'Small (40 pictures)'],[24,'Normal (24 pictures)'],[15,'Normal (15 pictures)'],[8,'Large (8 pictures)'],[4,'Large (4 pictures)'],[3,'Extra-Large (3 pictures)'],[2,'Extra-Large (2 pictures)'],[1,'Huge (1 picture)']];
 function cardsDialog(){return new Promise(res=>{
- const snap={per:{...S.per},all:S.set.perAll||0},home=cur,PRE=[0,1,4,6,9,12,15,20,30,40,50,60,75];let n=perFor(cur),all=1,done=false;
- const info=()=>{const f=LASTFIT||{};return n?n+' on each screen: '+(f.cols||'?')+' across and '+(f.rows||'?')+' down.'+(f.pages>1?' More cards continue on the next pages to the side.':''):'Auto: the number of cards follows the Card size in Settings.'};
- const paint=()=>{const i=dlg.querySelector('#cn');if(i&&document.activeElement!==i)i.value=n;dlg.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));dlg.querySelector('#cinfo').textContent=info()};
- const put=()=>{n=Math.max(0,Math.min(75,Math.round(+n)||0));if(all){S.set.perAll=n;S.per={}}else{S.per={...snap.per};S.per[home]=n;S.set.perAll=snap.all}render();paint()};
- dlg.innerHTML=`<h2>Cards on one screen</h2><p class="hint">Choose how many cards or folders show at once, from 1 to 75. 0 means Auto. Landscape shows up to 15 in a row and 5 rows.</p>
- <div class="stp"><button data-d="-5">-5</button><button data-d="-1">-</button><input id="cn" type="number" min="0" max="75" value="${n}" inputmode="numeric" aria-label="Number of cards on one screen"><button data-d="1">+</button><button data-d="5">+5</button></div>
- <div class="pre">${PRE.map(v=>`<button data-n="${v}">${v||'Auto'}</button>`).join('')}</div><p id="cinfo" class="hint"></p>
- <label>Apply to<select id="cscope"><option value="1">All folders</option><option value="0">This folder only</option></select></label>
- <div class="row"><button class="pri" data-ok>Done</button><button data-cancel>Cancel</button></div>`;
- dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){n=(+n||0)+(+b.dataset.d);return put()}if(b.dataset.n!=null){n=+b.dataset.n;return put()}if('ok' in b.dataset){done=true;save();dlg.close();return res()}if('cancel' in b.dataset)dlg.close()};
- dlg.oninput=e=>{if(e.target.id==='cn'){n=e.target.value===''?0:+e.target.value;put()}};dlg.onchange=e=>{if(e.target.id==='cscope'){all=+e.target.value;put()}};
- dlg.oncancel=null;dlg.onclose=()=>{dlg.oninput=dlg.onchange=null;if(!done&&!dlg.open){S.per=snap.per;S.set.perAll=snap.all;render();res()}};
+ const snap={per:{...S.per},all:S.set.perAll||0},home=cur;let n=perFor(cur),all=1,done=false;
+ const known=PRESETS.some(p=>p[0]===n);const list=known?PRESETS:PRESETS.concat([[n,'Custom ('+n+' pictures)']]);
+ const paint=()=>{dlg.querySelectorAll('[data-n]').forEach(b=>{const on=+b.dataset.n===n;b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✔':''});const f=LASTFIT||{};const t=dlg.querySelector('#cinfo');if(t)t.textContent=n?n+' on each screen: '+(f.cols||'?')+' in a row, '+(f.rows||'?')+' rows.'+(f.pages>1?' More continue on the next pages to the side.':''):'Auto: the cards fill the screen.'};
+ const put=()=>{if(all){S.set.perAll=n;S.per={}}else{S.per={...snap.per};S.per[home]=n;S.set.perAll=snap.all}render();paint()};
+ dlg.innerHTML=`<div class="ppHead"><button data-cancel aria-label="Back" class="ppBack">‹</button><h2>Pictures Per Screen (Grid Size)</h2></div>
+ <label class="ppScope">Apply to<select id="cscope"><option value="1">All folders</option><option value="0">This folder only</option></select></label>
+ <div class="ppList">${list.map(p=>`<button data-n="${p[0]}"><span>${p[1]}</span><span class="ck"></span></button>`).join('')}</div><p id="cinfo" class="hint"></p>`;
+ dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n!=null){n=+b.dataset.n;put();done=true;save();setTimeout(()=>{dlg.close();res()},180);return}if('cancel' in b.dataset)dlg.close()};
+ dlg.onchange=e=>{if(e.target.id==='cscope'){all=+e.target.value;put()}};
+ dlg.oncancel=null;dlg.onclose=()=>{dlg.onchange=null;if(!done&&!dlg.open){S.per=snap.per;S.set.perAll=snap.all;render();res()}};
  dlg.showModal();paint()})}
 function perFor(f){const v=S.per&&S.per[f];return v!=null?v:(S.set.perAll||0)}
 function pic(){const q=$('q').value.trim().toLowerCase();
@@ -546,20 +557,25 @@ function fitLabels(){const bs=[...document.querySelectorAll('#pages .tile b')];b
 function fitGrid(){const pg=$('pages');if(!pg)return;const pager=$('pager'),v=$('view'),tiles=[...pg.querySelectorAll('.tile')];if(!tiles.length)return;
  const W=pager.clientWidth;if(W<50)return;const crumb=v.querySelector('.crumb'),cs=getComputedStyle(v),
   availH=v.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(crumb?crumb.offsetHeight+(LS.matches?4:10):0),
-  n=tiles.length,N=Math.min(Math.max(perFor(cur)|0,0),75),reserve=LS.matches?0:40;
+  n=tiles.length,N=Math.min(Math.max(perFor(cur)|0,0),117),reserve=LS.matches?0:40;
  let GAP=10,cols,rows,ch,per,pages,cw;
- if(N){GAP=N>45?4:N>20?6:8;per=N;pages=Math.ceil(n/per);const H=availH-(pages>1?reserve:0),maxC=15,maxR=5;let best=null;
+ const FIX={117:[9,13],96:[8,12],77:[7,11],60:[6,10],40:[5,8],24:[4,6],15:[3,5],8:[2,4],4:[2,2],3:[2,2],2:[2,1],1:[1,1]};
+ if(N&&FIX[N]){GAP=N>45?4:N>20?6:8;[cols,rows]=FIX[N];per=N;pages=Math.ceil(n/per);const H=availH-(pages>1?reserve:0);ch=Math.max(10,(H-(rows-1)*GAP)/rows);cw=(W-(cols-1)*GAP)/cols}
+ else if(N){GAP=N>45?4:N>20?6:8;per=N;pages=Math.ceil(n/per);const H=availH-(pages>1?reserve:0),maxC=N>75?18:15,maxR=N>75?9:5;let best=null;
   for(let c=1;c<=Math.min(maxC,per);c++){const r=Math.ceil(per/c);if(r>maxR)continue;const w=(W-(c-1)*GAP)/c,h=Math.min(w*.62,(H-(r-1)*GAP)/r);if(h<=0)continue;const ra=w/h,sc=w*h*Math.pow(Math.min(1,2.4/ra),2);if(!best||sc>best.sc)best={c,r,w,h,sc}}
   if(!best){const c=maxC,r=maxR,w=(W-(c-1)*GAP)/c;best={c,r,w,h:Math.max(20,Math.min(w*.62,(H-(r-1)*GAP)/r))}}
   cols=best.c;rows=best.r;ch=best.h;cw=best.w}
- else{const px={s:78,m:100,l:135,xl:180}[S.set.size]||100;cols=Math.max(2,Math.min(8,Math.floor((W+GAP)/(px+GAP))));cw=(W-(cols-1)*GAP)/cols;
+ else{const px0={s:78,m:100,l:135,xl:180}[S.set.size]||100;let fb=null;
+  for(let c=2;c<=10;c++){const r=Math.ceil(n/c),w=(W-(c-1)*GAP)/c,h=(availH-(r-1)*GAP)/r;if(w<px0*.8||h<46)continue;const ra=w/h,sc=w*h*Math.pow(Math.min(1,2/ra),2)*Math.pow(Math.min(1,ra/1.2),2);if(!fb||sc>fb.sc)fb={c,r,w,h,sc}}
+  if(fb){cols=fb.c;rows=fb.r;ch=fb.h;cw=fb.w;per=n;pages=1}
+  else{const px=px0;cols=Math.max(2,Math.min(8,Math.floor((W+GAP)/(px+GAP))));cw=(W-(cols-1)*GAP)/cols;
   const calc=h=>{const th=Math.max(54,Math.min(cw*.6,170)),r=Math.max(1,Math.min(Math.floor((h+GAP)/(th+GAP)),Math.ceil(n/cols)));return{r,c:Math.max(44,Math.min((h-(r-1)*GAP)/r,cw*.64))}};
-  let a=calc(availH);rows=a.r;ch=a.c;per=cols*rows;pages=Math.ceil(n/per);if(pages>1){a=calc(availH-reserve);rows=a.r;ch=a.c;per=cols*rows;pages=Math.ceil(n/per)}}
+  let a=calc(availH);rows=a.r;ch=a.c;per=cols*rows;pages=Math.ceil(n/per);if(pages>1){a=calc(availH-reserve);rows=a.r;ch=a.c;per=cols*rows;pages=Math.ceil(n/per)}}}
  LASTFIT={cols,rows,per,pages,n};const key=cur+'|'+($('q').value?'s':''),idx=Math.min(PG[key]||0,pages-1);
- pg.innerHTML='';for(let i=0;i<pages;i++){const d=document.createElement('div');d.className='pgrid grid'+(edit?' editing':'');d.style.cssText=`grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},${ch}px);gap:${GAP}px`;d.dataset.t=cw<56?'xs':cw<72?'s':'';tiles.slice(i*per,(i+1)*per).forEach(t=>d.appendChild(t));pg.appendChild(d)}
+ pg.innerHTML='';for(let i=0;i<pages;i++){const d=document.createElement('div');d.className='pgrid grid'+(edit?' editing':'');d.style.cssText=`grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},${ch}px);gap:${GAP}px`;d.dataset.t=cw<56?'xs':cw<72?'s':'';if(N&&FIX[N]){const wd=cw/ch>1.5;d.classList.add('fx');if(wd)d.classList.add('wd');const em=wd?Math.max(9,Math.min(ch*.62,cw*.3,90)):Math.max(9,Math.min(ch*.46,cw*.5,96)),fs=wd?Math.max(8,Math.min(ch*.34,cw*.14,34)):Math.max(8,Math.min(ch*.2,cw*.17,36));d.style.setProperty('--em',em+'px');d.style.setProperty('--fs',fs+'px');d.style.setProperty('--img',Math.round(em*1.1)+'px')}tiles.slice(i*per,(i+1)*per).forEach(t=>d.appendChild(t));pg.appendChild(d)}
  pg.style.height=(rows*ch+(rows-1)*GAP)+'px';pg.scrollLeft=idx*W;
- const dots=$('pdots'),mark=i=>dots.querySelectorAll('.pd').forEach((d,j)=>d.classList.toggle('on',j===i));
- dots.innerHTML=pages>1?'<button class="pa" data-pg="-1" aria-label="Previous page">‹</button>'+Array.from({length:pages},(_,i)=>'<span class="pd"></span>').join('')+'<button class="pa" data-pg="1" aria-label="Next page">›</button>':'';
+ const dots=$('pdots'),mark=i=>{dots.querySelectorAll('.pd').forEach((d,j)=>d.classList.toggle('on',j===i));const pn=dots.querySelector('.pn');if(pn)pn.textContent=(i+1)+' / '+pages};
+ dots.innerHTML=pages>1?'<button class="pa" data-pg="-1" aria-label="Previous page">‹</button>'+(pages>7?'<span class="pn"></span>':Array.from({length:pages},(_,i)=>'<span class="pd"></span>').join(''))+'<button class="pa" data-pg="1" aria-label="Next page">›</button>':'';
  mark(idx);let tm;pg.onscroll=()=>{clearTimeout(tm);tm=setTimeout(()=>{const i=Math.round(pg.scrollLeft/W);PG[key]=i;mark(i)},60)};fitLabels()}
 addEventListener('resize',()=>{if(S&&mode==='pic')fitGrid()});
 function render(){
@@ -593,7 +609,7 @@ async function settings(){const lg=S.set.lang,vs=(()=>{try{return speechSynthesi
  const x=await modal('Settings',[
   {k:'theme',l:'Theme',t:'select',v:S.set.theme,o:[['auto','Match my device'],['light','Light'],['dark','Dark']]},
   {k:'size',l:'Card size (when cards per row is Auto)',t:'select',v:S.set.size,o:[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra large']]},
-  {k:'per',l:'Cards on one screen, 1 to 75 (0 = Auto)',t:'range',v:perFor(cur),min:0,max:75,step:1},{k:'perAll',l:'Use this number for',t:'select',v:1,o:[[1,'All folders'],[0,'This folder only']]},
+  {k:'per',l:'Pictures per screen',t:'select',v:perFor(cur),o:(PRESETS.some(p=>p[0]===perFor(cur))?PRESETS:PRESETS.concat([[perFor(cur),'Custom ('+perFor(cur)+')']]))},{k:'perAll',l:'Use this number for',t:'select',v:1,o:[[1,'All folders'],[0,'This folder only']]},
   {...yn('alpha','Alphabetical A to Z','As arranged'),l:'Order of words'},{...yn('pics','Show','Hide (advanced users)'),l:'Pictures on cards'},
   {...yn('sub','Show','Hide'),l:'English word under the native word'},{...yn('tapspeak','Yes','No, only the Speak button'),l:'Speak a card when tapped'},{...yn('autospeak','Yes','No'),l:'Speak typed words automatically'},{...yn('folderspeak','Yes','No'),l:'Speak a folder name when tapped'},
   {k:'rate',l:'Speech speed',t:'range',v:S.set.rate,min:.5,max:1.5,step:.1},{k:'pitch',l:'Voice pitch',t:'range',v:S.set.pitch,min:.5,max:2,step:.1},
