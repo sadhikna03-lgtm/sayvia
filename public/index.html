@@ -383,7 +383,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #pv.many #pvp button span{flex:none!important;-webkit-line-clamp:2;text-align:center;width:100%}
 #pv.many #pvp .pe{font-size:calc(var(--phh)*.42*var(--imgs,1))!important;line-height:1;flex:none}
 #pv.many #pvp .pe img,#pv.many #pvp button>img{height:calc(var(--phh)*.42)!important;width:calc(var(--phh)*.42)!important}
-#pv.many #pvp button>img{width:100%!important;height:auto!important;min-height:0;max-width:none!important;flex:1 1 0;object-fit:cover;border-radius:8px}
+#pv.many #pvp button>img{width:100%!important;height:auto!important;min-height:0;max-width:none!important;flex:1 1 0;object-fit:contain;border-radius:8px}
 #pv.many #pvp button:has(>img){justify-content:flex-start!important;padding-top:5px!important}
 #pv.lnk #pvp,#pv.lnk.many #pvp{grid-auto-rows:var(--phh)}
 #pv.lnk #pvp button{min-height:0;overflow:hidden}
@@ -393,6 +393,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #pv.lnk #pvp button>img,#pv.lnk.many #pvp button>img{height:var(--pic)!important;max-height:none!important}
 #pv.lnk:not(.many) #pvp button>img{width:var(--pic)!important}
 #pv.lnk #pvp button{padding:3px 4px!important}
+#pv #pvp button>img,#pv #pvc button>img{object-fit:contain!important}
 </style></head><body>
 <div id="gate">
 <section id="scrLogin" class="gs" hidden><div class="gcard">
