@@ -1,8 +1,1 @@
-{
-  "name":"mr-speechie",
-"version":"1.0.0",
-"description":"Mr.Speechie AAC communication app",
-"main":"server.js",
-"scripts":{"start":"node server.js"},
-"engines":{"node":">=18"}
-}
+{"name":"mr-speechie","version":"1.0.0","description":"Mr.Speechie AAC communication app","main":"server.js","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}

@@ -1,0 +1,19 @@
+{
+ "id": "/",
+ "name": "Mr.Speechie",
+ "short_name": "Speechie",
+ "description": "Communication and learning app for people with speech delays",
+ "lang": "en",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#FFF9D6",
+ "theme_color": "#0F4AA6",
+ "categories": ["education", "medical", "utilities"],
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

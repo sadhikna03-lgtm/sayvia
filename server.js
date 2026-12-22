@@ -105,6 +105,6 @@ http.createServer(async(req,res)=>{
   }
   let p=path.normalize(decodeURIComponent(u.pathname)).replace(/^(\.\.[\/\\])+/,'');if(p==='/'||p==='\\')p='/index.html';
   const f=path.join(PUB,p);if(!f.startsWith(PUB)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);return res.end('Not found')}
-  res.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
+  res.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream',...(p==='/sw.js'?{'Cache-Control':'no-cache','Service-Worker-Allowed':'/'}:{})});fs.createReadStream(f).pipe(res);
  }catch(e){send(res,500,{error:String(e.message||e)})}
 }).listen(PORT,()=>console.log('Mr.Speechie running at http://localhost:'+PORT+'  (admin: '+ADMIN+')'));
