@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.onrender.sayvia.twa",
-        "sha256_cert_fingerprints": ["C4:8B:6D:F1:47:B6:38:9F:65:25:CA:50:DD:D6:E8:84:22:54:CD:78:02:21:82:CF:A3:B8:14:2F:63:FD:6A:A0"]
-      }
-    }]
