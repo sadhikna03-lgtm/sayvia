@@ -36,7 +36,7 @@ function sendMail(to,subject,text){return new Promise((ok,no)=>{
   if(!line.startsWith(exp))return fin(new Error('SMTP: '+line.slice(0,80)));if(step>=seq.length)return fin();const[c,e]=seq[step++];exp=e;sock.write(c+'\r\n')}});
 })}
 // ---------- online voices (cached on disk so each phrase is only fetched once) ----------
-const TTS_LANG={en:'en-IN',hi:'hi-IN',ta:'ta-IN',te:'te-IN',ml:'ml-IN',mr:'mr-IN',kn:'kn-IN'};
+const TTS_LANG={en:'en-IN',hi:'hi-IN',ta:'ta-IN',te:'te-IN',ml:'ml-IN',mr:'mr-IN',kn:'kn-IN',ar:'ar-XA',it:'it-IT',de:'de-DE',ur:'ur-IN',pt:'pt-BR'};
 function postJson(urlStr,obj){return new Promise((ok,no)=>{const u=new URL(urlStr),lib=u.protocol==='http:'?http:https,body=JSON.stringify(obj);
  const r=lib.request({method:'POST',hostname:u.hostname,port:u.port||(u.protocol==='http:'?80:443),path:u.pathname+u.search,headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(body)},timeout:10000},res=>{let b='';res.on('data',c=>b+=c);res.on('end',()=>{if(res.statusCode>=300)return no(new Error('TTS service said '+res.statusCode));try{ok(JSON.parse(b))}catch(e){no(e)}})});
  r.on('timeout',()=>r.destroy(new Error('TTS timeout')));r.on('error',no);r.end(body)})}
@@ -51,12 +51,19 @@ async function tts(lang,text){const code=TTS_LANG[lang];if(!code)throw Object.as
  const ep=(process.env.TTS_ENDPOINT||'https://texttospeech.googleapis.com/v1/text:synthesize')+'?key='+encodeURIComponent(key);
  const r=await postJson(ep,{input:{text},voice:{languageCode:code},audioConfig:{audioEncoding:'MP3'}});
  const buf=Buffer.from(r.audioContent||'','base64');if(!buf.length)throw new Error('The voice service returned no audio.');fs.writeFileSync(f,buf);return buf}
+function cleanProfile(b){const p=b&&b.profile;if(!p||typeof p!=='object')return null;
+ const name=String(p.name||'').replace(/\s+/g,' ').trim().slice(0,60),age=Number(p.age),phone=String(p.phone||'').trim(),digits=phone.replace(/\D/g,'');
+ if(name.length<2)return{err:'Please enter your name.'};
+ if(!Number.isInteger(age)||age<1||age>120)return{err:'Please enter a valid age.'};
+ if(!/^\+?[0-9 ()-]{7,20}$/.test(phone)||digits.length<7||digits.length>15)return{err:'Please enter a valid phone number.'};
+ return{name,age,phone}}
 async function auth(route,req,res){
  const ip=req.socket.remoteAddress||'?';
- if(route==='auth/request'){const email=String((await body(req)).email||'').trim().toLowerCase();
+ if(route==='auth/request'){const rb=await body(req),email=String(rb.email||'').trim().toLowerCase(),prof=cleanProfile(rb);
+  if(prof&&prof.err)return send(res,400,{error:prof.err});
   if(!EMAIL.test(email))return send(res,400,{error:'Please enter a valid email address.'});
   if(!limit('e:'+email,5,36e5)||!limit('i:'+ip,30,36e5))return send(res,429,{error:'Too many requests. Please try again later.'});
-  const otp=String(crypto.randomInt(0,1000000)).padStart(6,'0');otps.set(email,{h:sha(otp+email),exp:Date.now()+6e5,tries:0});
+  const otp=String(crypto.randomInt(0,1000000)).padStart(6,'0');otps.set(email,{h:sha(otp+email),exp:Date.now()+6e5,tries:0,prof});
   let delivery='email';
   try{await sendMail(email,'Your Mr.Speechie sign-in code','Your Mr.Speechie sign-in code is '+otp+'.\r\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.')}
   catch(e){delivery='console';console.log('[OTP] Email not sent ('+e.message+'). Code for '+email+': '+otp)}
@@ -66,27 +73,61 @@ async function auth(route,req,res){
   const o=otps.get(email);if(!o||o.exp<Date.now())return send(res,400,{error:'The code has expired. Please ask for a new one.'});
   if(++o.tries>5){otps.delete(email);return send(res,429,{error:'Too many wrong codes. Please ask for a new one.'})}
   if(!/^\d{6}$/.test(code)||!crypto.timingSafeEqual(Buffer.from(sha(code+email)),Buffer.from(o.h)))return send(res,400,{error:'That code is not right.'});
-  otps.delete(email);const token=crypto.randomBytes(32).toString('hex'),uid='a'+sha(email).slice(0,20),role=email===ADMIN?'admin':'user';
-  users[uid]={email,role,created:(users[uid]&&users[uid].created)||new Date().toISOString(),last:new Date().toISOString()};saveUsers();
+  const prof=o.prof;otps.delete(email);const token=crypto.randomBytes(32).toString('hex'),uid='a'+sha(email).slice(0,20),role=email===ADMIN?'admin':'user';
+  users[uid]={...(users[uid]||{}),...(prof?{name:prof.name,age:prof.age,phone:prof.phone}:{}),email,role,created:(users[uid]&&users[uid].created)||new Date().toISOString(),last:new Date().toISOString()};saveUsers();
   for(const k in sessions)if(sessions[k].exp<Date.now())delete sessions[k];
-  sessions[sha(token)]={uid,email,role,exp:Date.now()+30*864e5};saveSessions();return send(res,200,{ok:true,token,email,role,uid})}
+  sessions[sha(token)]={uid,email,role,exp:Date.now()+30*864e5};saveSessions();return send(res,200,{ok:true,token,email,role,uid,name:users[uid].name||''})}
  return false}
+// ---------- subscriptions (Razorpay) ----------
+// Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, PRICE_MONTHLY and PRICE_YEARLY (prices in rupees). Optional: RAZORPAY_WEBHOOK_SECRET.
+// Webhook URL to add in the Razorpay dashboard: https://YOUR-SITE/api/pay/webhook (events: payment.captured, order.paid).
+const RZ_ID=process.env.RAZORPAY_KEY_ID||'',RZ_SECRET=process.env.RAZORPAY_KEY_SECRET||'',RZ_HOOK=process.env.RAZORPAY_WEBHOOK_SECRET||'';
+const PLANS=[{name:'Monthly',price:+process.env.PRICE_MONTHLY||0,days:30},{name:'Yearly',price:+process.env.PRICE_YEARLY||0,days:365}];
+const PAYON=()=>!!(RZ_ID&&RZ_SECRET&&PLANS.every(p=>p.price>0));
+const OF=path.join(DATA,'orders.json');let orders={};try{orders=JSON.parse(fs.readFileSync(OF))}catch(e){}
+const saveOrders=()=>{try{fs.writeFileSync(OF,JSON.stringify(orders))}catch(e){}};
+function rzPost(p,obj){return new Promise((ok,no)=>{const b=JSON.stringify(obj);
+ const r=https.request({method:'POST',hostname:'api.razorpay.com',path:'/v1/'+p,headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(b),Authorization:'Basic '+Buffer.from(RZ_ID+':'+RZ_SECRET).toString('base64')},timeout:15000},res=>{let d='';res.on('data',c=>d+=c);res.on('end',()=>{try{const j=JSON.parse(d);res.statusCode<300?ok(j):no(new Error((j.error&&j.error.description)||'Payment service error '+res.statusCode))}catch(e){no(new Error('Payment service error'))}})});
+ r.on('timeout',()=>r.destroy(new Error('Payment service timeout')));r.on('error',no);r.end(b)})}
+const planOf=uid=>{const p=(users[uid]||{}).plan;return p&&p.exp>Date.now()?p:null};
+function activate(uid,planName,orderId,payId){const pl=PLANS.find(x=>x.name===planName);if(!pl||!users[uid])return null;const o=orders[orderId];if(o&&o.done)return users[uid].plan;
+ const base=Math.max(Date.now(),(users[uid].plan&&users[uid].plan.exp)||0);users[uid].plan={name:pl.name,exp:base+pl.days*864e5};saveUsers();
+ if(o){o.done=1;o.pay=payId;saveOrders()}log('payment',users[uid].email,{plan:pl.name,order:orderId,payment:payId,amount:pl.price});return users[uid].plan}
+const rawBody=req=>new Promise((ok,no)=>{let b='';req.on('data',c=>{b+=c;if(b.length>1e6){no(new Error('too big'));req.destroy()}});req.on('end',()=>ok(b));req.on('error',no)});
+const hmac=(k,t)=>crypto.createHmac('sha256',k).update(t).digest('hex');
+const same=(a,b)=>a.length===b.length&&crypto.timingSafeEqual(Buffer.from(a),Buffer.from(b));
 http.createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,'http://x');
   if(u.pathname.startsWith('/api/')){
    const route=u.pathname.slice(5);
    if(req.method==='POST'&&(route==='auth/request'||route==='auth/verify'))return await auth(route,req,res);
+   if(route==='pay/webhook'&&req.method==='POST'){const raw=await rawBody(req);
+    if(!RZ_HOOK||!same(String(req.headers['x-razorpay-signature']||''),hmac(RZ_HOOK,raw)))return send(res,400,{error:'bad signature'});
+    try{const e=JSON.parse(raw),pe=e.payload&&e.payload.payment&&e.payload.payment.entity;if(pe&&(e.event==='payment.captured'||e.event==='order.paid')){const o=orders[pe.order_id];if(o)activate(o.uid,o.plan,pe.order_id,pe.id)}}catch(x){}
+    return send(res,200,{ok:true})}
    const sess=sessionOf(req);if(!sess)return send(res,401,{error:'Please sign in.'});
    const user=sess.uid,file=path.join(DATA,user+'.json');
-   if(route==='auth/me')return send(res,200,{email:sess.email,role:sess.role,uid:user});
+   if(route==='auth/me')return send(res,200,{email:sess.email,role:sess.role,uid:user,name:(users[user]&&users[user].name)||''});
+   if(route==='pay/config')return send(res,200,{enabled:PAYON(),key:PAYON()?RZ_ID:'',currency:'INR',plans:PLANS.map(p=>({name:p.name,price:p.price,days:p.days}))});
+   if(route==='pay/status'){const p=planOf(user);return send(res,200,{plan:p?p.name:'',exp:p?p.exp:0})}
+   if(route==='pay/create'&&req.method==='POST'){if(!PAYON())return send(res,501,{error:'Payments are not set up yet.'});
+    if(!limit('p:'+user,20,36e5))return send(res,429,{error:'Too many tries. Please wait a little.'});
+    const b=await body(req),pl=PLANS.find(x=>x.name===b.plan);if(!pl)return send(res,400,{error:'Unknown plan.'});
+    try{const o=await rzPost('orders',{amount:Math.round(pl.price*100),currency:'INR',receipt:'ms'+Date.now().toString(36),notes:{uid:user,plan:pl.name}});
+     orders[o.id]={uid:user,plan:pl.name,amount:o.amount,at:Date.now()};saveOrders();return send(res,200,{order_id:o.id,amount:o.amount,currency:o.currency,key:RZ_ID})}
+    catch(e){return send(res,502,{error:e.message})}}
+   if(route==='pay/verify'&&req.method==='POST'){const b=await body(req),oid=String(b.razorpay_order_id||''),pid=String(b.razorpay_payment_id||''),sig=String(b.razorpay_signature||''),o=orders[oid];
+    if(!PAYON()||!o||o.uid!==user)return send(res,400,{error:'Unknown order.'});
+    if(!same(sig,hmac(RZ_SECRET,oid+'|'+pid)))return send(res,400,{error:'The payment could not be verified.'});
+    const p=activate(user,o.plan,oid,pid);return send(res,200,{ok:true,plan:p.name,exp:p.exp})}
    if(route==='auth/logout'&&req.method==='POST'){delete sessions[sess.key];saveSessions();return send(res,200,{ok:true})}
    if(route==='tts/status')return send(res,200,{online:!!process.env.GOOGLE_TTS_KEY||process.env.TTS_FREE==='1'});
    if(route==='tts'&&req.method==='GET'){const lang=u.searchParams.get('lang')||'',text=(u.searchParams.get('text')||'').trim().slice(0,300);
     if(!text)return send(res,400,{error:'Text is required.'});if(!limit('t:'+user,600,36e5))return send(res,429,{error:'Too many voice requests. Try again later.'});
     try{const buf=await tts(lang,text);res.writeHead(200,{'Content-Type':'audio/mpeg','Cache-Control':'private, max-age=86400'});return res.end(buf)}catch(e){return send(res,e.st||502,{error:e.message})}}
    if(route==='admin/users'){if(sess.role!=='admin')return send(res,403,{error:'Admins only.'});
-    const list=Object.entries(users).map(([id,x])=>{const f=path.join(DATA,id+'.json');let cards=0,custom=0,edited=null;try{const st=fs.statSync(f);edited=st.mtime.toISOString();const j=JSON.parse(fs.readFileSync(f));cards=(j.items||[]).length;custom=(j.items||[]).filter(i=>!/^[wf]_/.test(i.id)).length}catch(e){}return{uid:id,email:x.email,role:x.role,created:x.created,last:x.last,cards,custom,edited}}).sort((a,b)=>String(b.last).localeCompare(String(a.last)));
+    const list=Object.entries(users).map(([id,x])=>{const f=path.join(DATA,id+'.json');let cards=0,custom=0,edited=null;try{const st=fs.statSync(f);edited=st.mtime.toISOString();const j=JSON.parse(fs.readFileSync(f));cards=(j.items||[]).length;custom=(j.items||[]).filter(i=>!/^[wf]_/.test(i.id)).length}catch(e){}return{uid:id,email:x.email,name:x.name||'',age:x.age||'',phone:x.phone||'',role:x.role,created:x.created,last:x.last,cards,custom,edited}}).sort((a,b)=>String(b.last).localeCompare(String(a.last)));
     return send(res,200,{users:list})}
    if(route==='admin/state'){if(sess.role!=='admin')return send(res,403,{error:'Admins only.'});const id=u.searchParams.get('uid')||'';if(!UID.test(id))return send(res,400,{error:'Bad account.'});
     const f2=path.join(DATA,id+'.json');

@@ -6,7 +6,7 @@
 ## Sign-in (email + 6-digit code)
 Everyone signs in with their email and a 6-digit code. The admin account is `sadhikna03@gmail.com`
 (change it with the `ADMIN_EMAIL` environment variable). After sign-in there is a home page with two columns:
-**AAC Communication** (the app) and **SAYVIA Therapy** (teletherapy booking; the admin also sees all requests).
+**SAYVIA AAC** (the app) and **SAYVIA THERAPY** (teletherapy booking; the admin also sees all requests).
 
 ### Sending the code by email
 Set these environment variables before `node server.js` (SMTP over TLS, usually port 465):
@@ -77,3 +77,19 @@ The admin is the email in `ADMIN_EMAIL` (default `sadhikna03@gmail.com`). To use
 - Choose an account to open it. A red bar shows **Editing: that email**. Everything the admin changes is saved to that account. **Back to my account** returns to the admin's own cards.
 - The server blocks everyone else from the account list and from other people's data. Each admin edit is also recorded in `data/requests.jsonl`.
 - Accounts appear in the list from the time they sign in after this update.
+
+## Subscription payments (Razorpay)
+
+Plans are Monthly (30 days) and Yearly (365 days). Set these in Render (Environment) and redeploy:
+
+    RAZORPAY_KEY_ID=rzp_live_xxxx        (Razorpay dashboard, Settings, API keys)
+    RAZORPAY_KEY_SECRET=xxxx
+    PRICE_MONTHLY=199                    (rupees, your price)
+    PRICE_YEARLY=1499
+    RAZORPAY_WEBHOOK_SECRET=xxxx         (optional but recommended)
+
+Webhook (optional): in Razorpay, Settings, Webhooks, add `https://YOUR-SITE/api/pay/webhook`, events `payment.captured` and `order.paid`, and use the same secret as RAZORPAY_WEBHOOK_SECRET. It activates the plan even if the user closes the app right after paying.
+
+Until the key and both prices are set, the Plans screen keeps the old behaviour (choosing a plan only records the choice).
+The plan is stored on the server (data/users.json) and checked again each time the app opens. Keep `data/` on a persistent disk.
+Google Play note: digital subscriptions sold inside an app installed from Google Play must use Google Play Billing, not Razorpay.
